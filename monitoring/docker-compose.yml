@@ -1,0 +1,63 @@
+# Stack de observabilidad local (IE1 + IE3): app + Prometheus + Grafana + Pushgateway.
+# Levantar desde esta carpeta:  docker compose -f monitoring/docker-compose.yml up -d --build
+#
+# Puertos:  app 8080  |  Prometheus 9090  |  Grafana 3000  |  Pushgateway 9091
+name: mini-ctf-observability
+
+services:
+  app:
+    build:
+      context: ..
+    image: mini-ctf:latest
+    container_name: mini-ctf-app
+    ports:
+      - "8080:8080"
+    environment:
+      - CTF_DB_PATH=/app/data/ctf.db
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: mini-ctf-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: mini-ctf-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      # Acceso anonimo de solo lectura para revisar el dashboard sin login.
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # Recibe metricas del pipeline CI/CD (tiempo de deploy y cobertura) en el Paso 6.
+  pushgateway:
+    image: prom/pushgateway:v1.9.0
+    container_name: mini-ctf-pushgateway
+    ports:
+      - "9091:9091"
+    restart: unless-stopped

@@ -1,0 +1,28 @@
+# Configuracion de Prometheus para el stack local de observabilidad (IE1).
+# Scrapea el endpoint /metrics del microservicio cada 10s.
+
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  # Microservicio Mini CTF (expone /metrics via prometheus-fastapi-instrumentator).
+  - job_name: mini-ctf-app
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["app:8080"]
+        labels:
+          service: mini-ctf
+
+  # El propio Prometheus (util para verificar que el stack esta vivo).
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Pushgateway: recibe metricas del pipeline CI/CD (tiempo de deploy y
+  # cobertura). Se completa en el Paso 6 (IE3); si no esta levantado,
+  # Prometheus solo marca el target como "down" sin romper el resto.
+  - job_name: pushgateway
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
