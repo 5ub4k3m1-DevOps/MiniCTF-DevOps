@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from app.config import SSTI_FLAG, XSS_FLAG
 from app.database import get_connection, init_db
+from app.observability import setup_observability
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
@@ -33,6 +34,9 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+# Observabilidad (IE1): expone /metrics y activa logs JSON de cada peticion.
+setup_observability(app)
 
 class LoginInput(BaseModel):
     username: str = ""
