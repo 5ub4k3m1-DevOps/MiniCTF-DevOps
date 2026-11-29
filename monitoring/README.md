@@ -18,11 +18,15 @@ Stack local para **ver** el microservicio: métricas, logs y un dashboard.
 - **Disponibilidad**: endpoint `/health` + la serie `up{job="mini-ctf-app"}` de Prometheus.
 - **Logs**: JSON por petición a stdout (`docker logs mini-ctf-app`).
 
+> El despliegue **real** (producción) lo hace el pipeline contra k3s en la EC2
+> (ver `k8s/`). Este stack con `docker compose` es solo para **desarrollo local**
+> y para demostrar la observabilidad rápido.
+
 ## Cómo levantarlo
 
 ```bash
-# Desde la raíz del repo
-docker compose -f monitoring/docker-compose.yml up -d --build
+# Desde la raíz del repo (un solo compose: app + monitoreo)
+docker compose up -d --build
 
 # Generar algo de tráfico
 curl localhost:8080/health
@@ -40,5 +44,5 @@ curl -X POST localhost:8080/api/sqli -H 'Content-Type: application/json' \
 docker logs mini-ctf-app | tail
 
 # Bajar el stack
-docker compose -f monitoring/docker-compose.yml down
+docker compose down
 ```

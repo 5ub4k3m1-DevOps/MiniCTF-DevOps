@@ -28,12 +28,10 @@ _ACCESS_FIELDS = ("method", "path", "status", "duration_ms", "client")
 
 
 class JsonLogFormatter(logging.Formatter):
-    """Formatea cada log como una linea JSON (un objeto por evento)."""
-
     def format(self, record: logging.LogRecord) -> str:
         payload = {
             "ts": datetime.now(timezone.utc).isoformat(),
-            "level": record.levelname,
+            "level": record.levelname, #Severidad del incidente
             "logger": record.name,
             "msg": record.getMessage(),
         }

@@ -1,7 +1,15 @@
+# Stack LOCAL de desarrollo: app + observabilidad (IE1 + IE3).
+# Levantar:  docker compose up -d --build
+# Puertos:   app 8080 | Prometheus 9090 | Grafana 3000 | Pushgateway 9091
+#
+# El despliegue REAL (produccion) no usa este archivo: lo hace el pipeline
+# contra k3s en la EC2 (ver k8s/ y el job de deploy). Esto es solo para
+# iterar y demostrar la observabilidad en local.
 services:
   app:
     build: .
     image: mini-ctf:latest
+    container_name: mini-ctf-app
     ports:
       - "8080:8080"
     environment:
@@ -24,6 +32,46 @@ services:
       retries: 3
       start_period: 5s
     restart: unless-stopped         # se reinicia solo si el contenedor cae
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: mini-ctf-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: mini-ctf-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      # Acceso anonimo de solo lectura para revisar el dashboard sin login.
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # Recibe metricas del pipeline CI/CD (tiempo de deploy y cobertura) en el Paso 6.
+  pushgateway:
+    image: prom/pushgateway:v1.9.0
+    container_name: mini-ctf-pushgateway
+    ports:
+      - "9091:9091"
+    restart: unless-stopped
 
 volumes:
   ctf-data:
