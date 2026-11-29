@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: ghcr.io/leinad745/mini-ctf:latest
+          image: ghcr.io/5ub4k3m1-devops/mini-ctf:latest
           imagePullPolicy: Always
           ports:
             - name: http

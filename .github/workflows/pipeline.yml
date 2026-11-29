@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  IMAGE: ghcr.io/leinad745/mini-ctf   # registro de imagenes (GitHub Container Registry)
+  IMAGE: ghcr.io/5ub4k3m1-devops/mini-ctf   # registro de imagenes (GitHub Container Registry)
   PYTHON_VERSION: "3.12"              # misma version que el Dockerfile
 
 jobs:
