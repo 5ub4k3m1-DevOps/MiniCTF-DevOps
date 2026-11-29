@@ -47,7 +47,7 @@ spec:
           args:
             - "--config.file=/etc/prometheus/prometheus.yml"
             - "--storage.tsdb.path=/prometheus"
-            - "--storage.tsdb.retention.time=6h"   # retencion corta: poca RAM/disco
+            - "--storage.tsdb.retention.time=12h"   # retencion acotada para no crecer sin limite
           ports:
             - name: http
               containerPort: 9090
@@ -62,8 +62,8 @@ spec:
               cpu: 50m
               memory: 128Mi
             limits:
-              cpu: 300m
-              memory: 384Mi
+              cpu: 500m
+              memory: 512Mi
           volumeMounts:
             - name: config
               mountPath: /etc/prometheus

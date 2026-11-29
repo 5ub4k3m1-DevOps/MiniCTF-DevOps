@@ -6,7 +6,7 @@ Trabajo en la rama `ep3`; se integra a `main` por PR.
 ## Arquitectura
 
 - Microservicio FastAPI (Mini CTF) — base de EP2.
-- Corre en **EC2 t2.small (Debian)**, accesible por **Tailscale**.
+- Corre en **EC2 t2.medium (2 vCPU / 4 GB, Debian)**, accesible por **Tailscale**.
 - Orquestado con **k3s** (Kubernetes ligero, un nodo).
 - Imágenes en **ghcr.io/leinad745/mini-ctf**.
 - Observabilidad **dentro del clúster**: Prometheus + Grafana + Pushgateway.

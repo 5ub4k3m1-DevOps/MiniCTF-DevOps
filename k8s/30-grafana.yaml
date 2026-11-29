@@ -83,8 +83,8 @@ spec:
               cpu: 50m
               memory: 96Mi
             limits:
-              cpu: 300m
-              memory: 256Mi
+              cpu: 500m
+              memory: 384Mi
           volumeMounts:
             - name: datasource
               mountPath: /etc/grafana/provisioning/datasources

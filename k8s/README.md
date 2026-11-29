@@ -1,8 +1,8 @@
 # Despliegue en Kubernetes (k3s en EC2) — IE2
 
 El pipeline despliega el microservicio y su observabilidad en un clúster
-**k3s** de un solo nodo (EC2 t2.small, Debian), al que GitHub Actions llega
-por **Tailscale** y aplica estos manifiestos con `kubectl`.
+**k3s** de un solo nodo (EC2 t2.medium — 2 vCPU / 4 GB, Debian), al que
+GitHub Actions llega por **Tailscale** y aplica estos manifiestos con `kubectl`.
 
 ## Qué hay aquí
 

@@ -45,14 +45,14 @@ spec:
               port: http
             initialDelaySeconds: 15
             periodSeconds: 20
-          # Limites chicos: la EC2 t2.small solo tiene 2 GB de RAM.
+          # Limites moderados: la EC2 t2.medium tiene 2 vCPU / 4 GB de RAM.
           resources:
             requests:
               cpu: 50m
               memory: 64Mi
             limits:
-              cpu: 300m
-              memory: 192Mi
+              cpu: 500m
+              memory: 256Mi
           volumeMounts:
             - name: data
               mountPath: /app/data
