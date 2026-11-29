@@ -7,6 +7,18 @@ def test_health_ok(client):
     assert resp.status_code == 200
     assert resp.json() == {"status": "ok"}
 
+# Observabilidad (IE1)
+
+def test_metrics_expone_formato_prometheus(client):
+    # Genera algo de trafico para que existan series.
+    client.get("/health")
+    resp = client.get("/metrics")
+    assert resp.status_code == 200
+    body = resp.text
+    # Metricas clave para uso, errores (status) y latencia.
+    assert "http_requests_total" in body
+    assert "http_request_duration_seconds" in body
+
 # SQLI
 
 def test_sqli_login_normal_sin_flag(client):

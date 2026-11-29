@@ -1,0 +1,7 @@
+# Namespace donde vive todo el stack en el cluster k3s (IE2).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mini-ctf
+  labels:
+    app.kubernetes.io/part-of: mini-ctf
