@@ -1,0 +1,78 @@
+# Microservicio Mini CTF (IE2): Deployment + Service.
+# La imagen la publica el pipeline en ghcr.io; el job de deploy fija el tag por SHA.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mini-ctf
+  namespace: mini-ctf
+  labels:
+    app: mini-ctf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mini-ctf
+  template:
+    metadata:
+      labels:
+        app: mini-ctf
+      annotations:
+        # Observabilidad: declara que este pod expone metricas Prometheus.
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/leinad745/mini-ctf:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: CTF_DB_PATH
+              value: /app/data/ctf.db
+          # Disponibilidad: k8s usa /health para readiness y liveness.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          # Limites chicos: la EC2 t2.small solo tiene 2 GB de RAM.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 192Mi
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mini-ctf
+  namespace: mini-ctf
+  labels:
+    app: mini-ctf
+spec:
+  type: NodePort
+  selector:
+    app: mini-ctf
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30080   # accesible en http://<IP-tailscale-EC2>:30080
