@@ -108,6 +108,7 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
+          version: 1.104.7   # sin esto usa 1.42.0 (2023), donde el OAuth->authkey falla
 
       - name: Instalar kubectl
         uses: azure/setup-kubectl@v4
