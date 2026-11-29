@@ -21,11 +21,17 @@ Accesos una vez desplegado (por la IP de Tailscale de la EC2):
 
 ## Checklist de setup (lo haces tú, una vez)
 
-### 1. En la EC2: instalar k3s
+### 1. En la EC2: instalar k3s (con la IP de Tailscale en el certificado)
 ```bash
-curl -sfL https://get.k3s.io | sh -
+tailscale ip -4                 # IP de Tailscale de la EC2 (ej: 100.x.x.x)
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--tls-san <IP_TAILSCALE>" sh -
 sudo kubectl get nodes          # debe verse Ready
 ```
+> El `--tls-san` es imprescindible: sin él, el certificado de k3s no es válido
+> para la IP de Tailscale y el runner falla con un error `x509`.
+> Si ya instalaste k3s sin él: crea `/etc/rancher/k3s/config.yaml` con
+> `tls-san:\n  - <IP_TAILSCALE>`, borra
+> `/var/lib/rancher/k3s/server/tls/dynamic-cert.json` y reinicia k3s.
 
 ### 2. Hacer pública la imagen de GHCR
 Tras el primer push del pipeline, en GitHub → tu perfil → Packages →
@@ -39,11 +45,13 @@ Tras el primer push del pipeline, en GitHub → tu perfil → Packages →
 
 ### 4. Preparar el kubeconfig para el runner
 En la EC2, el kubeconfig está en `/etc/rancher/k3s/k3s.yaml` y apunta a
-`127.0.0.1`. Hay que cambiar el server por la **IP de Tailscale de la EC2**:
+`127.0.0.1`. Se cambia el `server:` por la **IP de Tailscale de la EC2** y se
+codifica **todo el archivo** (no solo la IP) en base64:
 ```bash
-sudo sed 's/127.0.0.1/<IP-TAILSCALE-EC2>/' /etc/rancher/k3s/k3s.yaml | base64 -w0
+sudo sed 's/127.0.0.1/<IP_TAILSCALE>/' /etc/rancher/k3s/k3s.yaml | base64 -w0
 ```
-Copia esa salida: es el valor del secret `KUBECONFIG_B64`.
+Esa línea larga es el valor del secret `KUBECONFIG_B64`. Incluye los
+certificados de cliente, por eso va el archivo completo y no basta la IP.
 
 ### 5. Secrets del repositorio (Settings → Secrets → Actions)
 | Secret | Qué es |
