@@ -50,7 +50,7 @@ class PayloadInput(BaseModel):
 @app.get("/health", tags=["infra"])
 def health():
     """Endpoint de salud para el HEALTHCHECK del contenedor y el deploy."""
-    return {"status": "ok"}
+    return {"status": "degraded"}
 
 
 @app.get("/", tags=["ui"])
