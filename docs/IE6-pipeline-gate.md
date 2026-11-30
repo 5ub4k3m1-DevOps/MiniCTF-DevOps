@@ -13,7 +13,7 @@ Este proyecto tiene **dos gates** que cumplen eso:
 El `deploy` solo corre si **todos** los jobs previos pasan. El encadenamiento
 está en `.github/workflows/pipeline.yml`:
 
-```
+```txt
 test  ──► build   ─┐
   └───► security ──┼─► deploy  (needs: [test, build, security])
                    │   if: push a main
@@ -91,6 +91,7 @@ git push origin demo/ie6-gate
 Luego, en GitHub: **abrir un Pull Request `demo/ie6-gate` → `main`**.
 
 **Qué va a pasar (evidencia a capturar):**
+
 1. El job **`Pruebas unitarias` falla** — `test_health_ok` esperaba
    `{"status": "ok"}` y recibió `{"status": "degraded"}`.
 2. **`Build`, `Analisis de seguridad` y `Deploy` quedan *skipped*** (dependen de
@@ -98,7 +99,7 @@ Luego, en GitHub: **abrir un Pull Request `demo/ie6-gate` → `main`**.
 3. Con branch protection activa, el PR muestra **"Required statuses must pass …
    / Merging is blocked"** y el botón de merge queda gris.
 
-📸 **Capturas:** (a) el check `Pruebas unitarias` en rojo + los demás *skipped*;
+**Capturas:** (a) el check `Pruebas unitarias` en rojo + los demás *skipped*;
 (b) el banner "Merging is blocked" del PR.
 
 > Limpieza: **cerrar el PR sin mergear** y borrar la rama

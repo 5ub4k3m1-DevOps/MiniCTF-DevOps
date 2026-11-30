@@ -66,10 +66,10 @@ los manifiestos con `kubectl`. Nada del clúster queda expuesto a internet.
 flowchart TD
     trig["Evento:<br/>push a main · PR a main"] --> test
 
-    test["🧪 test<br/>pytest + cobertura ≥ 70%"]
-    test --> build["📦 build<br/>imagen → ghcr (push solo en main)"]
-    test --> security["🔒 security<br/>Snyk + pip-audit + bandit"]
-    test --> sonar["📊 sonar<br/>SonarCloud Quality Gate"]
+    test["test<br/>pytest + cobertura ≥ 70%"]
+    test --> build["build<br/>imagen → ghcr (push solo en main)"]
+    test --> security["security<br/>Snyk + pip-audit + bandit"]
+    test --> sonar["sonar<br/>SonarCloud Quality Gate"]
 
     build --> deploy
     security --> deploy
@@ -149,18 +149,21 @@ Tres capas, detalladas en `docs/IE5-compliance.md`:
 ## 7. Cómo ejecutar
 
 ### Local (stack completo con Docker Compose)
+
 ```bash
 docker compose up -d --build
 # App http://localhost:8080 · Prometheus :9090 · Grafana :3000 · Pushgateway :9091
 ```
 
 ### Auditoría de compliance
+
 ```bash
 pip install -r audit/requirements-audit.txt
 bash audit/run_audit.sh
 ```
 
 ### En el clúster (lo hace el pipeline; manual opcional)
+
 ```bash
 kubectl apply -f k8s/
 kubectl -n mini-ctf get pods,svc

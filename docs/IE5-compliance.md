@@ -17,6 +17,7 @@ Este proyecto cubre IE5 con tres piezas:
 ## 1. SonarCloud (análisis estático + Quality Gate)
 
 El job `sonar` del pipeline (`.github/workflows/pipeline.yml`):
+
 1. descarga el `coverage.xml` que genera el job `test`,
 2. corre `SonarSource/sonarqube-scan-action` contra `https://sonarcloud.io`,
 3. con `-Dsonar.qualitygate.wait=true`: **espera el veredicto del Quality Gate
@@ -107,9 +108,8 @@ compliance: no se esconden los hallazgos, se justifican y se acotan).
 
 ## Checklist de evidencia IE5
 
-- [ ] Proyecto visible en SonarCloud con **Quality Gate: Passed** y % de cobertura.
-- [ ] Captura del job `sonar` **verde** en Actions.
-- [ ] `SonarCloud Code Analysis` listado como **check requerido** en branch protection.
-- [ ] Captura de la regla de **branch protection** de `main`.
-- [ ] Salida de `bash audit/run_audit.sh` (o el job `security` en verde) mostrando
-      `pip-audit` sin CVEs.
+- [X] Proyecto visible en SonarCloud con **Quality Gate: Passed** y % de cobertura.
+- [X] Captura del job `sonar` **verde** en Actions.
+- [X] `SonarCloud Code Analysis` listado como **check requerido** en branch protection.
+- [X] Captura de la regla de **branch protection** de `main`.
+- [X] Salida de `bash audit/run_audit.sh` (o el job `security` en verde) mostrando `pip-audit` sin CVEs.

@@ -28,11 +28,11 @@ flowchart LR
 
 **Documentación EP3** (arquitectura, diagramas y detalle por indicador):
 
-- 📐 [`docs/IE4-arquitectura.md`](docs/IE4-arquitectura.md) — arquitectura general + diagramas + trazabilidad.
-- 🔒 [`docs/IE5-compliance.md`](docs/IE5-compliance.md) — SonarCloud, branch protection y auditoría.
-- 🚦 [`docs/IE6-pipeline-gate.md`](docs/IE6-pipeline-gate.md) — gates del pipeline y demostración.
-- ☸️ [`k8s/README.md`](k8s/README.md) — despliegue en k3s (Tailscale, kubeconfig, secrets).
-- 📊 [`monitoring/README.md`](monitoring/README.md) — stack de observabilidad en local.
+- [`docs/IE4-arquitectura.md`](docs/IE4-arquitectura.md) — arquitectura general + diagramas + trazabilidad.
+- [`docs/IE5-compliance.md`](docs/IE5-compliance.md) — SonarCloud, branch protection y auditoría.
+- [`docs/IE6-pipeline-gate.md`](docs/IE6-pipeline-gate.md) — gates del pipeline y demostración.
+- [`k8s/README.md`](k8s/README.md) — despliegue en k3s (Tailscale, kubeconfig, secrets).
+- [`monitoring/README.md`](monitoring/README.md) — stack de observabilidad en local.
 
 **Trazabilidad de indicadores:**
 
@@ -223,8 +223,16 @@ La IA fue usada dentro del proyecto en los siguientes aspectos:
 
 - **Consultas concretas del Dockerfile**: Consultas sobre las etapas y las secciones concretas del Dockerfile.
 
+- **Troubleshooting general**: Cosas como errores de despliegue y entendimiento de logs.
+
+- **Creacion de diagramas**: Con lenguaje Mermaid.
+
+- **Creacion de Graficos de Grafana**: Graficos llamativos para que no quede muy simple.
+
+- **Creacion de pipelines de k3s**: Desconocimiento general de la herramienta.
+
 ## Reflexion individual
 
 Daniel:
 
-> Creo que esta evaluacion fue bastante valiosa, creo que me permitara dar un paso mas en mis proyectos, aplicando tecnicas para el trabajo eficiente y rapido en proyectos que requieren cierto nivel de sofisticadez de desarrollo. Como una vez le dije a mi profesor Gabriel Grobier: `"Me gusta eso de hacer una pega una vez, y luego no hacerla nunca mas"` (**Claro que en la practica no es asi, pero se entiende el mensaje**)
+> Creo que esta evaluacion fue bastante valiosa, creo que me permitara dar un paso mas en mis proyectos, aplicando tecnicas para el trabajo eficiente y rapido en proyectos que requieren cierto nivel de sofisticadez de desarrollo. Como una vez le dije a mi profesor Gabriel Grobier: `"Me gusta eso de hacer una pega una vez, y luego no hacerla nunca mas"` (**Claro que en la practica no es asi, pero se entiende el mensaje**). En la posterior evaluacion se vieron muchisimos mas temas, en mi honesta opinion, demasiados, temas que en mi mas honesta opinion son vitales para el desarrollo de soluciones de manera efectiva, sin embargo, por falta de tiempo general siento que no pude profundizar mucho en los temas vistos en la ultima evaluacion, haciendo que tenga que recurrir a un uso de IA que en mi honesta opinion no es etico ni valioso.
