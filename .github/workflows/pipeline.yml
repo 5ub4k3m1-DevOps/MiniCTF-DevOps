@@ -92,6 +92,42 @@ jobs:
         with:
           args: --file=requirements.txt --severity-threshold=high
 
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Auditoria de cumplimiento (pip-audit + bandit)
+        # Mismo script que se corre en local (audit/run_audit.sh): falla si
+        # pip-audit encuentra CVEs en las dependencias; bandit es informativo.
+        run: |
+          pip install -r audit/requirements-audit.txt
+          bash audit/run_audit.sh
+
+  sonar:
+    name: Calidad de codigo (SonarCloud)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout del codigo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # Sonar necesita el historial para detectar 'new code'
+
+      - name: Descargar reporte de cobertura
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-report
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          # Espera el veredicto del Quality Gate y falla el job si sale rojo.
+          args: -Dsonar.qualitygate.wait=true
+
   deploy:
     name: Deploy a k3s (EC2 via Tailscale)
     runs-on: ubuntu-latest
