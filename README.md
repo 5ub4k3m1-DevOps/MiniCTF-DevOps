@@ -1,6 +1,53 @@
 # Mini plataforma CTF
 
-Pequeña plataforma con 3 desafios ctfs para usarse de demostracion en la 2da prueba de la asignatura de `Ingenieria en DevOps`
+Pequeña plataforma con 3 desafios ctfs para usarse de demostracion en la asignatura de `Ingenieria en DevOps`
+
+---
+
+## EP3 — DevOps avanzado (observabilidad, Kubernetes y compliance)
+
+La **Evaluación Parcial 3** extiende este microservicio con todo el entorno
+DevOps alrededor: lo lleva a **producción en Kubernetes (k3s) en la nube** con
+**observabilidad**, **compliance** y un **pipeline que actúa como gate de
+calidad**.
+
+```mermaid
+flowchart LR
+    dev["Desarrollador"] -->|"git push / PR"| gh["GitHub<br/>Actions"]
+    gh -->|"build+push"| ghcr[("ghcr.io")]
+    gh -->|"Tailscale + kubectl"| k3s
+    subgraph EC2["EC2 · Tailscale"]
+      subgraph k3s["k3s (mini-ctf)"]
+        app["FastAPI :8080"]
+        prom["Prometheus"] --> graf["Grafana :30030"]
+      end
+    end
+    ghcr -.->|"pull por SHA"| app
+    app -->|"/metrics"| prom
+```
+
+**Documentación EP3** (arquitectura, diagramas y detalle por indicador):
+
+- 📐 [`docs/IE4-arquitectura.md`](docs/IE4-arquitectura.md) — arquitectura general + diagramas + trazabilidad.
+- 🔒 [`docs/IE5-compliance.md`](docs/IE5-compliance.md) — SonarCloud, branch protection y auditoría.
+- 🚦 [`docs/IE6-pipeline-gate.md`](docs/IE6-pipeline-gate.md) — gates del pipeline y demostración.
+- ☸️ [`k8s/README.md`](k8s/README.md) — despliegue en k3s (Tailscale, kubeconfig, secrets).
+- 📊 [`monitoring/README.md`](monitoring/README.md) — stack de observabilidad en local.
+
+**Trazabilidad de indicadores:**
+
+| IE | Indicador | Evidencia / archivos |
+| --- | --- | --- |
+| IE1 | Monitoreo (métricas + logs) | `app/observability.py`, `k8s/20-prometheus.yaml` |
+| IE2 | Kubernetes en la nube | `k8s/`, job `deploy`, `k8s/README.md` |
+| IE3 | Dashboard (5 métricas) | `monitoring/grafana/dashboards/mini-ctf.json`, `k8s/30-grafana.yaml` |
+| IE4 | Documentación + diagramas | `docs/IE4-arquitectura.md`, `README.md` |
+| IE5 | Compliance | `sonar-project.properties`, `audit/`, `docs/IE5-compliance.md` |
+| IE6 | Pipeline como gate | `.github/workflows/pipeline.yml`, `docs/IE6-pipeline-gate.md` |
+
+> Lo que sigue documenta el **microservicio base y el pipeline inicial (EP2)**. El
+> despliegue de EP3 ya **no** es por Docker Compose en el runner, sino a **k3s**
+> (ver sección *Despliegue automático* y `k8s/README.md`).
 
 ## Dockerfile multi-stage
 
@@ -83,7 +130,12 @@ Se limitaron los recursos utilizados por la maquina a manera tal que se puedan a
 
 ## Despliegue automatico
 
-El despliegue consta de varios pasos:
+> **Nota EP3:** lo descrito abajo era el despliegue de **EP2** (Docker Compose en
+> el propio runner). En **EP3** el despliegue real es a **Kubernetes (k3s)** en una
+> EC2 por Tailscale — ver el job `deploy` en `.github/workflows/pipeline.yml`,
+> `k8s/README.md` y `docs/IE4-arquitectura.md`.
+
+El despliegue (EP2) constaba de varios pasos:
 
 1. Si detecta un push, realiza un checkout del codigo
 2. Levanta el servicio a traves del `docker-compose`
