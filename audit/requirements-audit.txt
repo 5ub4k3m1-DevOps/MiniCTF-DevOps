@@ -1,0 +1,4 @@
+# Herramientas de la auditoria de cumplimiento (IE5).
+# Instalar con:  pip install -r audit/requirements-audit.txt
+pip-audit==2.10.1   # CVEs conocidos en las dependencias (cadena de suministro)
+bandit==1.9.4       # SAST: analisis estatico de seguridad del codigo Python
