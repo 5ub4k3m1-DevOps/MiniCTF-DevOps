@@ -166,7 +166,10 @@ jobs:
 
       - name: Verificacion post-deploy (/health)
         run: |
-          kubectl -n mini-ctf exec deploy/mini-ctf -- \
-            python -c "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8080/health').status==200 else sys.exit(1)"
+          # La readiness probe ya exige /health==200 para marcar el pod Ready,
+          # por lo que si el Deployment queda "Available" => /health responde 200.
+          # No usamos 'kubectl exec': requiere alcanzar el kubelet (10250), que no
+          # es accesible en este setup k3s+Tailscale (solo el API server por 6443).
+          kubectl -n mini-ctf wait --for=condition=available deployment/mini-ctf --timeout=120s
           echo "Desplegada imagen ${{ env.IMAGE }}:${{ github.sha }}"
           kubectl -n mini-ctf get pods,svc
