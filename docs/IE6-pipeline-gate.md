@@ -118,15 +118,3 @@ que el gate no es solo de tests, también de seguridad.
 Con un cambio **bueno** (que pasa todo) mergeado a `main`: el job `deploy` se
 detiene en **"Waiting"** esperando tu aprobación.
 
-📸 **Captura:** la pantalla "Review pending deployments" / el job en estado
-*Waiting* con el botón **Approve and deploy**.
-
----
-
-## Checklist de evidencia IE6
-
-- [ ] Captura: PR con `Pruebas unitarias` en **rojo** y `Deploy` **skipped**.
-- [ ] Captura: PR con **"Merging is blocked"** (branch protection actuando).
-- [ ] Captura: `deploy` en **"Waiting"** por el *required reviewer* (gate manual).
-- [ ] Captura: deploy **aprobado y verde** tras un cambio correcto.
-- [ ] (Opcional) Captura: `Analisis de seguridad` en rojo por dependencia vulnerable.
