@@ -85,17 +85,23 @@ jobs:
       - name: Checkout del codigo
         uses: actions/checkout@v4
 
-      - name: Snyk - analisis de dependencias
-        uses: snyk/actions/python@master
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --file=requirements.txt --severity-threshold=high
-
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar dependencias (para que Snyk arme el arbol)
+        run: pip install -r requirements.txt
+
+      - name: Instalar Snyk CLI
+        uses: snyk/actions/setup@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      - name: Snyk - analisis de dependencias
+        run: snyk test --file=requirements.txt --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       - name: Auditoria de cumplimiento (pip-audit + bandit)
         # Mismo script que se corre en local (audit/run_audit.sh): falla si
@@ -108,6 +114,8 @@ jobs:
     name: Calidad de codigo (SonarCloud)
     runs-on: ubuntu-latest
     needs: test
+    # SonarCloud (plan gratuito) solo analiza main y PRs, no ramas no-main como develop.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     steps:
       - name: Checkout del codigo
         uses: actions/checkout@v4
