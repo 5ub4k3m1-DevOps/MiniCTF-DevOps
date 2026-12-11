@@ -6,10 +6,10 @@
 # son el objeto de aprendizaje, no secretos reales a proteger. El resto del
 # repositorio SI se escanea con las reglas por defecto.
 
-extend = "default"
+[extend]
+useDefault = true
 
 [allowlist]
-description = "Secretos intencionales del CTF (demo): flags y credencial en app/config.py"
 paths = [
   '''app/config.py''',
 ]
