@@ -85,12 +85,15 @@ jobs:
       - name: Checkout del codigo
         uses: actions/checkout@v4
 
-      - name: Snyk - analisis de dependencias
-        uses: snyk/actions/python@master
+      - name: Instalar Snyk CLI
+        uses: snyk/actions/setup@master
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --file=requirements.txt --severity-threshold=high
+
+      - name: Snyk - analisis de dependencias
+        run: snyk test --file=requirements.txt --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       - name: Configurar Python
         uses: actions/setup-python@v5
