@@ -93,6 +93,8 @@ jobs:
     steps:
       - name: Checkout del codigo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # gitleaks necesita el historial para el diff del PR
 
       - name: Escaneo de secretos (gitleaks)
         uses: gitleaks/gitleaks-action@v2
