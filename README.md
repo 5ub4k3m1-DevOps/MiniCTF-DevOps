@@ -28,9 +28,9 @@ flowchart LR
 
 **Documentación EP3** (arquitectura, diagramas y detalle por indicador):
 
-- [`docs/IE4-arquitectura.md`](docs/IE4-arquitectura.md) — arquitectura general + diagramas + trazabilidad.
-- [`docs/IE5-compliance.md`](docs/IE5-compliance.md) — SonarCloud, branch protection y auditoría.
-- [`docs/IE6-pipeline-gate.md`](docs/IE6-pipeline-gate.md) — gates del pipeline y demostración.
+- [`docs/EV3-IE4-arquitectura.md`](docs/EV3-IE4-arquitectura.md) — arquitectura general + diagramas + trazabilidad.
+- [`docs/EV3-IE5-compliance.md`](docs/EV3-IE5-compliance.md) — SonarCloud, branch protection y auditoría.
+- [`docs/EV3-IE6-pipeline-gate.md`](docs/EV3-IE6-pipeline-gate.md) — gates del pipeline y demostración.
 - [`k8s/README.md`](k8s/README.md) — despliegue en k3s (Tailscale, kubeconfig, secrets).
 - [`monitoring/README.md`](monitoring/README.md) — stack de observabilidad en local.
 
@@ -41,9 +41,9 @@ flowchart LR
 | IE1 | Monitoreo (métricas + logs) | `app/observability.py`, `k8s/20-prometheus.yaml` |
 | IE2 | Kubernetes en la nube | `k8s/`, job `deploy`, `k8s/README.md` |
 | IE3 | Dashboard (5 métricas) | `monitoring/grafana/dashboards/mini-ctf.json`, `k8s/30-grafana.yaml` |
-| IE4 | Documentación + diagramas | `docs/IE4-arquitectura.md`, `README.md` |
-| IE5 | Compliance | `sonar-project.properties`, `audit/`, `docs/IE5-compliance.md` |
-| IE6 | Pipeline como gate | `.github/workflows/pipeline.yml`, `docs/IE6-pipeline-gate.md` |
+| IE4 | Documentación + diagramas | `docs/EV3-IE4-arquitectura.md`, `README.md` |
+| IE5 | Compliance | `sonar-project.properties`, `audit/`, `docs/EV3-IE5-compliance.md` |
+| IE6 | Pipeline como gate | `.github/workflows/pipeline.yml`, `docs/EV3-IE6-pipeline-gate.md` |
 
 > Lo que sigue documenta el **microservicio base y el pipeline inicial (EP2)**. El
 > despliegue de EP3 ya **no** es por Docker Compose en el runner, sino a **k3s**
@@ -133,7 +133,7 @@ Se limitaron los recursos utilizados por la maquina a manera tal que se puedan a
 > **Nota EP3:** lo descrito abajo era el despliegue de **EP2** (Docker Compose en
 > el propio runner). En **EP3** el despliegue real es a **Kubernetes (k3s)** en una
 > EC2 por Tailscale — ver el job `deploy` en `.github/workflows/pipeline.yml`,
-> `k8s/README.md` y `docs/IE4-arquitectura.md`.
+> `k8s/README.md` y `docs/EV3-IE4-arquitectura.md`.
 
 El despliegue (EP2) constaba de varios pasos:
 

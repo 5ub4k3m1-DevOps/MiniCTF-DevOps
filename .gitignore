@@ -9,3 +9,4 @@ coverage.xml
 htmlcov/
 .env
 tests/logs/
+AGENTS.md
