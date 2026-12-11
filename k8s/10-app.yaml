@@ -21,6 +21,8 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
         prometheus.io/path: "/metrics"
+        # Istio (EFT-IE12): inyecta el sidecar Envoy en este pod.
+        sidecar.istio.io/inject: "true"
     spec:
       containers:
         - name: app

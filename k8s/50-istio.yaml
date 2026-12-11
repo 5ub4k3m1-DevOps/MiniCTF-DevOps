@@ -1,0 +1,57 @@
+# Istio (EFT-IE12): service mesh para redes y metricas del microservicio.
+# Requiere Istio instalado en el cluster (ver k8s/README.md).
+# El sidecar Envoy se inyecta en el pod via la anotacion
+# "sidecar.istio.io/inject: true" del Deployment (k8s/10-app.yaml).
+
+# Gateway: punto de entrada HTTP gestionado por el ingress gateway de Istio.
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: mini-ctf-gateway
+  namespace: mini-ctf
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"
+---
+# VirtualService: enruta el trafico del Gateway hacia el servicio mini-ctf.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: mini-ctf
+  namespace: mini-ctf
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - mini-ctf-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: mini-ctf
+            port:
+              number: 8080
+---
+# DestinationRule: politica de trafico del servicio (balanceo + pool de conexiones).
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: mini-ctf
+  namespace: mini-ctf
+spec:
+  host: mini-ctf
+  trafficPolicy:
+    loadBalancer:
+      simple: ROUND_ROBIN
+    connectionPool:
+      tcp:
+        maxConnections: 100

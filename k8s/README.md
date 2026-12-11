@@ -14,6 +14,7 @@ GitHub Actions llega por **Tailscale** y aplica estos manifiestos con `kubectl`.
 | `30-grafana.yaml` | Grafana (datasource + provider + Deployment + Service NodePort 30030) |
 | `31-grafana-dashboards.configmap.yaml` | Dashboard (generado desde `monitoring/`) |
 | `40-pushgateway.yaml` | Pushgateway (métricas del pipeline) |
+| `50-istio.yaml` | Istio: Gateway + VirtualService + DestinationRule (EFT-IE12) |
 
 Accesos una vez desplegado (por la IP de Tailscale de la EC2):
 
@@ -74,6 +75,47 @@ certificados de cliente, por eso va el archivo completo y no basta la IP.
 
 Settings → Environments → `production` → **Required reviewers**: te agregas.
 Así el deploy queda detenido hasta aprobación manual.
+
+## Istio (service mesh) — EFT-IE12
+
+El microservicio se gestiona con **Istio** para redes y métricas. El sidecar
+Envoy se inyecta en el pod vía la anotación `sidecar.istio.io/inject: "true"`
+(ya puesta en `k8s/10-app.yaml`), y el tráfico HTTP entra por el ingress gateway
+(`k8s/50-istio.yaml`).
+
+**Instalación de Istio (una vez, en la EC2):**
+
+```bash
+# 1. Descargar istioctl
+curl -L https://istio.io/downloadIstio | sh -
+cd istio-* && export PATH=$PWD/bin:$PATH
+
+# 2. Instalar (perfil default: istiod + ingress gateway)
+istioctl install --set profile=default -y
+
+# 3. Exponer el ingress gateway por NodePort (k3s no tiene LoadBalancer)
+kubectl patch svc istio-ingressgateway -n istio-system -p '{"spec":{"type":"NodePort"}}'
+kubectl get svc istio-ingressgateway -n istio-system
+#   anota el nodePort del puerto 80 -> acceso http://<IP_TAILSCALE>:<nodePort>
+```
+
+> Si el nodo se queda sin memoria, usa `--set profile=minimal` (sin ingress
+> gateway) o reduce recursos con `--set values.pilot.resources.requests.memory=128Mi`.
+
+**Verificar:**
+
+```bash
+# Sidecar inyectado en el pod de la app (debe haber 2/2 containers)
+kubectl -n mini-ctf get pods
+# Gateway/VirtualService/DestinationRule aplicados
+kubectl -n mini-ctf get gateway,virtualservice,destinationrule
+# Métricas del sidecar Envoy
+kubectl -n mini-ctf exec deploy/mini-ctf -c istio-proxy -- \
+  curl -s localhost:15090/stats/prometheus | grep istio_requests_total
+```
+
+El orden importa: instala Istio **antes** de que el pipeline vuelva a hacer
+`kubectl apply -f k8s/` (el manifiesto `50-istio.yaml` usa CRDs de Istio).
 
 ## Probar los manifiestos a mano (opcional)
 
