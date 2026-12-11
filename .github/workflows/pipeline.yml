@@ -46,7 +46,7 @@ jobs:
   build:
     name: Build y push imagen (ghcr + docker hub)
     runs-on: ubuntu-latest
-    needs: test
+    needs: [ test, security, acceptance ]
     permissions:
       contents: read
       packages: write   # necesario para publicar en ghcr.io
