@@ -34,7 +34,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: pytest cobertura
-        run: pytest --cov=app --cov-report=xml --cov-fail-under=70
+        run: pytest -m "not acceptance" --cov=app --cov-report=xml --cov-fail-under=70
 
       - name: subir Artefacto
         if: always()
@@ -136,10 +136,41 @@ jobs:
           # Espera el veredicto del Quality Gate y falla el job si sale rojo.
           args: -Dsonar.qualitygate.wait=true
 
+  acceptance:
+    name: Pruebas de aceptacion
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout del codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar dependencias de test
+        run: pip install -r requirements-dev.txt
+
+      - name: Construir imagen (mismo Dockerfile que deploy)
+        run: docker build -t mini-ctf:acceptance .
+
+      - name: Levantar contenedor
+        run: docker run -d --name mini-ctf-acceptance -p 8080:8080 mini-ctf:acceptance
+
+      - name: Pruebas de aceptacion
+        env:
+          APP_URL: http://localhost:8080
+        run: pytest -m acceptance --no-cov
+
+      - name: Apagar contenedor
+        if: always()
+        run: docker rm -f mini-ctf-acceptance
+
   deploy:
     name: Deploy a k3s (EC2 via Tailscale)
     runs-on: ubuntu-latest
-    needs: [ test, build, security ]
+    needs: [ test, build, security, acceptance ]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment: production   # permite exigir revisores antes de desplegar (IE6)
     steps:
@@ -174,10 +205,6 @@ jobs:
 
       - name: Verificacion post-deploy (/health)
         run: |
-          # La readiness probe ya exige /health==200 para marcar el pod Ready,
-          # por lo que si el Deployment queda "Available" => /health responde 200.
-          # No usamos 'kubectl exec': requiere alcanzar el kubelet (10250), que no
-          # es accesible en este setup k3s+Tailscale (solo el API server por 6443).
           kubectl -n mini-ctf wait --for=condition=available deployment/mini-ctf --timeout=120s
-          echo "Desplegada imagen ${{ env.IMAGE }}:${{ github.sha }}"
+          echo "Desplegada imagen ${{ env.IMAGE }}"
           kubectl -n mini-ctf get pods,svc
