@@ -59,7 +59,7 @@ impide commits directos y cambios que no pasan el pipeline. Checks requeridos:
 - `Analisis de seguridad` (Snyk + auditoría pip-audit)
 - `SonarCloud Code Analysis` (Quality Gate)
 
-Ver también `docs/IE6-pipeline-gate.md`.
+Ver también `docs/EV3-IE6-pipeline-gate.md`.
 
 ---
 

@@ -81,7 +81,7 @@ flowchart TD
     sonar -.->|"gate vía branch protection: bloquea el merge, no el deploy"| trig
 ```
 
-### Gates que frenan el pipeline (ver `docs/IE6-pipeline-gate.md`)
+### Gates que frenan el pipeline (ver `docs/EV3-IE6-pipeline-gate.md`)
 
 | Gate | Mecanismo | Qué bloquea |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ Detalle de setup en `k8s/README.md`.
 
 ## 6. Seguridad y compliance (IE5)
 
-Tres capas, detalladas en `docs/IE5-compliance.md`:
+Tres capas, detalladas en `docs/EV3-IE5-compliance.md`:
 
 1. **SonarCloud** — análisis estático + Quality Gate en el pipeline.
 2. **Branch protection** en `main` — PR obligatorio + checks requeridos.
@@ -179,17 +179,17 @@ kubectl -n mini-ctf get pods,svc
 | **IE1** | Monitoreo (métricas + logs) | `/metrics` Prometheus + logs JSON + Prometheus scrape | `app/observability.py`, `k8s/20-prometheus.yaml` |
 | **IE2** | Kubernetes en la nube | k3s en EC2 vía Tailscale, deploy por SHA | `k8s/`, job `deploy`, `k8s/README.md` |
 | **IE3** | Dashboard (≥4 métricas) | Grafana provisionado, 5 paneles | `monitoring/grafana/dashboards/mini-ctf.json`, `k8s/30-grafana.yaml` |
-| **IE4** | Documentación + diagramas | Este documento + README | `docs/IE4-arquitectura.md`, `README.md` |
-| **IE5** | Compliance | SonarCloud + branch protection + auditoría | `sonar-project.properties`, `audit/`, `docs/IE5-compliance.md` |
-| **IE6** | Pipeline como gate | Gates automáticos + aprobación manual + demo | `.github/workflows/pipeline.yml`, `docs/IE6-pipeline-gate.md` |
+| **IE4** | Documentación + diagramas | Este documento + README | `docs/EV3-IE4-arquitectura.md`, `README.md` |
+| **IE5** | Compliance | SonarCloud + branch protection + auditoría | `sonar-project.properties`, `audit/`, `docs/EV3-IE5-compliance.md` |
+| **IE6** | Pipeline como gate | Gates automáticos + aprobación manual + demo | `.github/workflows/pipeline.yml`, `docs/EV3-IE6-pipeline-gate.md` |
 
 ---
 
 ## 9. Mapa de documentos
 
 - `README.md` — microservicio, Dockerfile, tests, declaración de IA, reflexión.
-- `docs/IE4-arquitectura.md` — **este documento** (arquitectura general + diagramas).
-- `docs/IE5-compliance.md` — SonarCloud, branch protection y auditoría.
-- `docs/IE6-pipeline-gate.md` — gates del pipeline y demostración.
+- `docs/EV3-IE4-arquitectura.md` — **este documento** (arquitectura general + diagramas).
+- `docs/EV3-IE5-compliance.md` — SonarCloud, branch protection y auditoría.
+- `docs/EV3-IE6-pipeline-gate.md` — gates del pipeline y demostración.
 - `k8s/README.md` — despliegue en k3s (Tailscale, kubeconfig, secrets).
 - `monitoring/README.md` — stack de observabilidad en local.
