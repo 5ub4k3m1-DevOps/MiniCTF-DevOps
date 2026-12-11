@@ -85,6 +85,14 @@ jobs:
       - name: Checkout del codigo
         uses: actions/checkout@v4
 
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar dependencias (para que Snyk arme el arbol)
+        run: pip install -r requirements.txt
+
       - name: Instalar Snyk CLI
         uses: snyk/actions/setup@master
         env:
@@ -94,11 +102,6 @@ jobs:
         run: snyk test --file=requirements.txt --severity-threshold=high
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Auditoria de cumplimiento (pip-audit + bandit)
         # Mismo script que se corre en local (audit/run_audit.sh): falla si
