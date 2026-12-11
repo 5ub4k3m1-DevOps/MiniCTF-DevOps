@@ -108,6 +108,8 @@ jobs:
     name: Calidad de codigo (SonarCloud)
     runs-on: ubuntu-latest
     needs: test
+    # SonarCloud (plan gratuito) solo analiza main y PRs, no ramas no-main como develop.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     steps:
       - name: Checkout del codigo
         uses: actions/checkout@v4
