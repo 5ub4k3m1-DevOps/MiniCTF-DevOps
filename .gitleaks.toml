@@ -1,0 +1,15 @@
+# Escaneo de secretos (EFT-IE8).
+# Extiende las reglas por defecto de gitleaks y permite los secretos
+# INTENCIONALES del laboratorio CTF, documentados en docs/EFT-IE8-secretos.md.
+#
+# La app es un CTF educativo: las flags y la credencial de demo de app/config.py
+# son el objeto de aprendizaje, no secretos reales a proteger. El resto del
+# repositorio SI se escanea con las reglas por defecto.
+
+extend = "default"
+
+[allowlist]
+description = "Secretos intencionales del CTF (demo): flags y credencial en app/config.py"
+paths = [
+  '''app/config.py''',
+]
