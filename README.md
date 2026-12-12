@@ -347,8 +347,12 @@ La IA fue usada dentro del proyecto en los siguientes aspectos:
 
 - **Creacion de pipelines de k3s**: Desconocimiento general de la herramienta.
 
-## Reflexion individual
+## Reflexion individual (EP3)
 
 Daniel:
 
 > Creo que esta evaluacion fue bastante valiosa, creo que me permitara dar un paso mas en mis proyectos, aplicando tecnicas para el trabajo eficiente y rapido en proyectos que requieren cierto nivel de sofisticadez de desarrollo. Como una vez le dije a mi profesor Gabriel Grobier: `"Me gusta eso de hacer una pega una vez, y luego no hacerla nunca mas"` (**Claro que en la practica no es asi, pero se entiende el mensaje**). En la posterior evaluacion se vieron muchisimos mas temas, en mi honesta opinion, demasiados, temas que en mi mas honesta opinion son vitales para el desarrollo de soluciones de manera efectiva, sin embargo, por falta de tiempo general siento que no pude profundizar mucho en los temas vistos en la ultima evaluacion, haciendo que tenga que recurrir a un uso de IA que en mi honesta opinion no es etico ni valioso.
+
+## Reflexion individual (EFT)
+
+> El Examen Final Transversal implica muchos elementos, algunos incluso que no han pasado por completo o a profundidad en la materia, haciendo que tenga que realizar investigaciones por mi cuenta de una forma u otra. Si bien todos los contenidos son interesantes en su propio merito y utiles en un entorno genuino de produccion, no puedo evitar pensar, yendo algo hacia atras y observando el proyecto en su totalidad en que la naturaleza del area devops puede ser la mejor representacion de la palabra **Sobreingenieria**. Siento que hay demasiados elementos en juego dentro del repositorio que me hace apreciar la complejidad del proyecto y hasta cuestionarme cuanto de esto es realmente necesario.
