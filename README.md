@@ -45,6 +45,112 @@ flowchart LR
 | IE5 | Compliance | `sonar-project.properties`, `audit/`, `docs/EV3-IE5-compliance.md` |
 | IE6 | Pipeline como gate | `.github/workflows/pipeline.yml`, `docs/EV3-IE6-pipeline-gate.md` |
 
+---
+
+## EFT — Evaluación Final Transversal
+
+La **Evaluación Final Transversal** completa el ciclo DevOps del microservicio.
+Sobre la base de EP3, se añadió: estrategia de **ramificación**, **pruebas de
+aceptación** como gate previo al deploy, **Istio** (service mesh) para redes y
+métricas, **escaneo de secretos** (gitleaks) y **publicación de imagen en Docker
+Hub** además de GHCR.
+
+```mermaid
+flowchart LR
+    dev["Desarrollador"] -->|"git push / PR"| gh["GitHub<br/>Actions"]
+    gh -->|"build+push"| ghcr[("ghcr.io")]
+    gh -->|"build+push"| dh[("Docker Hub")]
+    gh -->|"Tailscale + kubectl"| k3s
+    subgraph EC2["EC2 · Tailscale"]
+      subgraph k3s["k3s (mini-ctf)"]
+        ing["Istio Ingress<br/>:31168"] --> app["FastAPI :8080<br/>+ sidecar Envoy"]
+        prom["Prometheus"] --> graf["Grafana :30030"]
+      end
+    end
+    ghcr -.->|"pull por SHA"| app
+    app -->|"/metrics"| prom
+```
+
+**Documentación EFT** (detalle por indicador):
+
+- [`docs/EFT-IE1-branching.md`](docs/EFT-IE1-branching.md) — estrategia de ramificación y convenciones (IE1, IE3, IE5).
+- [`docs/EFT-IE7-dockerhub.md`](docs/EFT-IE7-dockerhub.md) — publicación de imagen en Docker Hub (IE7).
+- [`docs/EFT-IE8-secretos.md`](docs/EFT-IE8-secretos.md) — escaneo de secretos con gitleaks (IE8).
+- [`docs/EFT-IE12-istio.md`](docs/EFT-IE12-istio.md) — Istio service mesh (IE12).
+- [`docs/EFT-IE13-aceptacion.md`](docs/EFT-IE13-aceptacion.md) — pruebas de aceptación (IE13).
+
+**Trazabilidad de indicadores (EFT):**
+
+| IE | Indicador | Evidencia / archivos |
+| --- | --- | --- |
+| IE1, IE3, IE5 | Ramificación y convenciones | `docs/EFT-IE1-branching.md`, ramas `main`/`develop`/`feature/*`/`hotfix/*` |
+| IE7 | Publicación de imagen | `docs/EFT-IE7-dockerhub.md`, job `build` |
+| IE8 | Escaneo de secretos | `.gitleaks.toml`, job `security`, `docs/EFT-IE8-secretos.md` |
+| IE12 | Istio (redes y métricas) | `k8s/50-istio.yaml`, `docs/EFT-IE12-istio.md` |
+| IE13 | Pruebas de aceptación | `tests/acceptance/`, job `acceptance`, `docs/EFT-IE13-aceptacion.md` |
+
+### Estrategia de ramificación
+
+Modelo **Git Flow simplificado** con dos ramas permanentes y ramas temporales
+con prefijo:
+
+| Rama | Tipo | Propósito |
+| --- | --- | --- |
+| `main` | Permanente | Código estable y desplegable |
+| `develop` | Permanente | Integración de las features |
+| `feature/*` | Temporal | Nueva funcionalidad (PR a `develop`) |
+| `hotfix/*` | Temporal | Corrección urgente (PR a `main`) |
+
+El pipeline dispara en `push` a `main` y `develop`, y en `pull_request` a ambos;
+el **deploy** solo ocurre en push a `main`. Detalle: `docs/EFT-IE1-branching.md`.
+
+### Pruebas de aceptación
+
+Suite de caja negra (httpx) que valida el artefacto **empaquetado como
+contenedor** antes del deploy. El job `acceptance` construye la imagen, la
+ejecuta y corre los casos:
+
+| Caso | Qué valida |
+| --- | --- |
+| `test_health_ok` | `/health` responde 200 |
+| `test_index_sirve_ui` | `/` sirve la vista |
+| `test_sqli_aceptacion` | El reto SQLi se resuelve |
+| `test_ssti_aceptacion` | El reto SSTI se resuelve |
+| `test_xss_aceptacion` | El reto XSS se resuelve |
+| `test_metrics_expuestas` | `/metrics` expone métricas |
+
+El `deploy` exige `needs: [test, build, security, acceptance]`. Detalle:
+`docs/EFT-IE13-aceptacion.md`.
+
+### Istio (service mesh)
+
+Istio gestiona las **redes** y **métricas** del microservicio:
+
+- **Sidecar Envoy** inyectado en el pod (`sidecar.istio.io/inject: "true"`).
+- **Gateway** + **VirtualService** + **DestinationRule** (`k8s/50-istio.yaml`).
+- Acceso vía ingress gateway: `http://<IP-tailscale>:31168`.
+
+Detalle: `docs/EFT-IE12-istio.md` y `k8s/README.md`.
+
+### Escaneo de secretos (gitleaks)
+
+El job `security` ejecuta **gitleaks** para detectar secretos filtrados. La
+configuración (`.gitleaks.toml`) extiende las reglas por defecto y permite los
+secretos intencionales del CTF en `app/config.py`. Detalle:
+`docs/EFT-IE8-secretos.md`.
+
+### Publicación de imagen (GHCR + Docker Hub)
+
+El job `build` publica la imagen en dos registros (solo en push a `main` y tras
+pasar `test`):
+
+| Registro | Imagen | Uso |
+| --- | --- | --- |
+| GHCR | `ghcr.io/5ub4k3m1-devops/mini-ctf` | Deploy (k3s pull por SHA) |
+| Docker Hub | `<usuario>/mini-ctf` | Publicación (rúbrica) |
+
+Detalle: `docs/EFT-IE7-dockerhub.md`.
+
 > Lo que sigue documenta el **microservicio base y el pipeline inicial (EP2)**. El
 > despliegue de EP3 ya **no** es por Docker Compose en el runner, sino a **k3s**
 > (ver sección *Despliegue automático* y `k8s/README.md`).
@@ -88,13 +194,23 @@ Snyk bloqueo 4 vulnerabilidades altas relacionadas al micro framework web `starl
     steps:
       - name: Checkout del codigo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # gitleaks necesita el historial para el diff del PR
 
-      - name: Snyk - analisis de dependencias
-        uses: snyk/actions/python@master
+      - name: Escaneo de secretos (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Instalar Snyk CLI
+        uses: snyk/actions/setup@master
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --file=requirements.txt --severity-threshold=high
+
+      - name: Snyk - analisis de dependencias
+        run: snyk test --file=requirements.txt --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 ```
 
 ### Dependabot
